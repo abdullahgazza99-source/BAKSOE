@@ -27,9 +27,18 @@
         input[type=number]::-webkit-inner-spin-button, 
         input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         input[type=number] { -moz-appearance: textfield; }
+
+        /* Animation Keyframes */
+        @keyframes popIn {
+            0% { transform: scale(0.9) translateY(20px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col justify-between pb-20 sm:pb-24">
 
     <!-- OVERLAY LAYAR LOGIN -->
     <div id="login-overlay" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
@@ -120,7 +129,7 @@
             </button>
         </div>
 
-        <!-- STATISTIK RINGKAS (MENCOLOK & JELAS) -->
+        <!-- STATISTIK RINGKAS -->
         <div class="grid grid-cols-3 gap-2">
             <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm text-center">
                 <p class="text-[11px] text-slate-500 font-bold uppercase tracking-wide">Total Omset</p>
@@ -161,94 +170,6 @@
                 <div id="katalog-produk-grid" class="grid grid-cols-2 gap-2 sm:gap-3">
                     <!-- Dynamic Product Cards -->
                 </div>
-            </div>
-
-            <!-- KERANJANG BELANJA (CART) -->
-            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-                <div class="flex justify-between items-center border-b pb-2">
-                    <h2 class="font-black text-slate-800 text-sm uppercase tracking-wide flex items-center">
-                        <i class="fa-solid fa-cart-shopping text-red-600 mr-2 text-base"></i> Keranjang Belanja
-                    </h2>
-                    <button onclick="clearCart()" type="button" class="text-xs text-red-600 font-bold hover:underline flex items-center">
-                        <i class="fa-solid fa-trash-can mr-1"></i> Kosongkan
-                    </button>
-                </div>
-
-                <!-- DAFTAR ITEM DI KERANJANG -->
-                <div id="cart-items-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
-                    <!-- Dynamic Cart Items -->
-                </div>
-
-                <!-- GRAND TOTAL MENCOLOK -->
-                <div class="bg-gradient-to-r from-red-600 to-red-700 p-4 rounded-xl text-white shadow-md flex justify-between items-center">
-                    <div>
-                        <p class="text-xs font-bold text-red-100 uppercase tracking-wider">Total Belanja</p>
-                        <p class="text-xs text-red-200" id="cart-count-label">0 Menu dipilih</p>
-                    </div>
-                    <div class="text-right">
-                        <span class="text-2xl sm:text-3xl font-black tracking-tight" id="label-total-harga">Rp 0</span>
-                    </div>
-                </div>
-
-                <!-- AREA PEMBAYARAN KASIR -->
-                <form id="form-transaksi" onsubmit="handleFormSubmit(event)" class="space-y-3 pt-1">
-                    <input type="hidden" id="trans-id">
-
-                    <!-- INPUT UANG DIBAYAR & PRESETS -->
-                    <div class="space-y-1.5">
-                        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-1">
-                            <label class="block text-xs font-black text-slate-700">Uang Dibayar (Rp)</label>
-                            
-                            <!-- PRESET CIKUP / PAS / HUTANG / DEPOSIT (TOMBOL BLUE DEPOSIT DITAMBAHKAN SEJAJAR) -->
-                            <div class="flex space-x-1 flex-wrap gap-y-1">
-                                <button type="button" onclick="setBayarPreset('lunas')" class="text-[11px] bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-2 py-1 rounded-lg font-bold border border-emerald-300">
-                                    <i class="fa-solid fa-check mr-0.5"></i> Pas/Lunas
-                                </button>
-                                <button type="button" onclick="setBayarPreset('deposit')" class="text-[11px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded-lg font-bold shadow-sm transition">
-                                    <i class="fa-solid fa-wallet mr-0.5"></i> Deposit
-                                </button>
-                                <button type="button" onclick="setBayarPreset('hutang')" class="text-[11px] bg-red-100 hover:bg-red-200 text-red-800 px-2 py-1 rounded-lg font-bold border border-red-300">
-                                    <i class="fa-solid fa-xmark mr-0.5"></i> Rp 0 (Hutang)
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- INPUT DENGAN KEYBOARD NUMERIK & TITIK FORMAT -->
-                        <div class="relative">
-                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-black text-slate-400 text-base">Rp</span>
-                            <input type="text" id="trans-bayar" inputmode="numeric" oninput="formatAndCalculate(this)" placeholder="0" class="w-full pl-11 pr-3 py-2.5 border-2 border-slate-300 rounded-xl text-lg font-black text-slate-900 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition">
-                        </div>
-
-                        <!-- TOMBOL CEPAT NOMINAL UANG PAS/PECAHAN -->
-                        <div class="grid grid-cols-4 gap-1.5 pt-1">
-                            <button type="button" onclick="addNominalBayar(5000)" class="py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700 border">+5k</button>
-                            <button type="button" onclick="addNominalBayar(20000)" class="py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700 border">+20k</button>
-                            <button type="button" onclick="addNominalBayar(50000)" class="py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700 border">+50k</button>
-                            <button type="button" onclick="addNominalBayar(100000)" class="py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700 border">+100k</button>
-                        </div>
-                    </div>
-
-                    <!-- KALKULASI OTOMATIS STATUS HUTANG/KEMBALIAN -->
-                    <div class="p-3 rounded-xl border bg-slate-50 flex justify-between items-center">
-                        <span class="font-bold text-xs text-slate-600" id="title-status-auto">Kalkulasi Pembayaran:</span>
-                        <span class="font-black text-xs px-3 py-1 rounded-lg" id="label-status-auto">LUNAS</span>
-                    </div>
-
-                    <!-- CATATAN -->
-                    <div>
-                        <input type="text" id="trans-catatan" placeholder="Catatan transaksi / Atas Nama (Opsional)" class="w-full px-3 py-2 border rounded-xl text-xs font-medium outline-none focus:ring-1 focus:ring-red-500">
-                    </div>
-
-                    <!-- SUBMIT BUTTON -->
-                    <div class="flex space-x-2 pt-1">
-                        <button type="submit" id="btn-submit-trans" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl text-sm font-black shadow-lg hover:shadow-xl active:scale-98 transition flex items-center justify-center">
-                            <i class="fa-solid fa-floppy-disk mr-2"></i> SIMPAN TRANSAKSI
-                        </button>
-                        <button type="button" id="btn-batal-trans" onclick="resetFormTransaksi()" class="hidden bg-slate-300 text-slate-700 px-4 py-3 rounded-xl text-xs font-bold hover:bg-slate-400">
-                            Batal
-                        </button>
-                    </div>
-                </form>
             </div>
 
         </div>
@@ -292,7 +213,7 @@
             </div>
         </div>
 
-        <!-- TAB 3: SETTING (PENYESUAIAN HAK AKSES OWNER & KARYAWAN) -->
+        <!-- TAB 3: SETTING -->
         <div id="tab-setting" class="tab-content hidden space-y-3">
             
             <!-- INFORMASI AKUN LOGIN -->
@@ -385,6 +306,128 @@
         </div>
 
     </main>
+
+    <!-- FLOATING CART ICON & POP-UP MODAL KERANJANG -->
+    
+    <!-- TOMBOL FLOATING KERANJANG DI POJOK KANAN BAWAH -->
+    <button id="floating-cart-btn" onclick="openCartModal()" class="fixed bottom-5 right-5 z-40 bg-red-600 hover:bg-red-700 text-white p-3.5 sm:px-5 sm:py-3.5 rounded-full shadow-2xl flex items-center space-x-3 transition-all hover:scale-105 active:scale-95 group border-2 border-white">
+        <div class="relative">
+            <i class="fa-solid fa-cart-shopping text-xl sm:text-2xl"></i>
+            <span id="badge-cart-count" class="absolute -top-2.5 -right-2.5 bg-yellow-400 text-slate-900 font-black text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-md">0</span>
+        </div>
+        <div class="hidden sm:flex flex-col text-left">
+            <span class="text-[10px] uppercase font-bold text-red-200 tracking-wider leading-none">Keranjang</span>
+            <span id="floating-cart-total" class="font-black text-sm text-white leading-tight">Rp 0</span>
+        </div>
+    </button>
+
+    <!-- MODAL POP-UP KERANJANG & PEMBAYARAN -->
+    <div id="modal-cart-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-100 flex flex-col max-h-[88vh] sm:max-h-[90vh] animate-pop-in overflow-hidden">
+            
+            <!-- HEADER POPUP KERANJANG -->
+            <div class="bg-gradient-to-r from-red-600 to-red-700 text-white p-4 flex justify-between items-center shadow-sm">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-cart-shopping text-lg"></i>
+                    <h2 class="font-black text-base tracking-wide">Keranjang & Pembayaran</h2>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="clearCart()" type="button" class="text-xs text-red-100 font-bold hover:text-white hover:underline flex items-center bg-red-800/40 px-2.5 py-1 rounded-lg">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Kosongkan
+                    </button>
+                    <button onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BODY POPUP KERANJANG (SCROLLABLE) -->
+            <div class="p-4 overflow-y-auto space-y-4 flex-1">
+                
+                <!-- DAFTAR ITEM DI KERANJANG -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-xs text-slate-500 font-bold border-b pb-1.5">
+                        <span>ITEM PESANAN</span>
+                        <span id="cart-count-label">0 Menu dipilih</span>
+                    </div>
+                    <div id="cart-items-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                        <!-- Dynamic Cart Items -->
+                    </div>
+                </div>
+
+                <!-- GRAND TOTAL MENCOLOK -->
+                <div class="bg-gradient-to-r from-slate-900 to-slate-800 p-3.5 rounded-2xl text-white shadow-md flex justify-between items-center">
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Belanja</p>
+                        <p class="text-xs text-red-400 font-bold">Ringkasan Tagihan</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-2xl sm:text-3xl font-black tracking-tight text-emerald-400" id="label-total-harga">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- AREA PEMBAYARAN KASIR -->
+                <form id="form-transaksi" onsubmit="handleFormSubmit(event)" class="space-y-3 border-t pt-3">
+                    <input type="hidden" id="trans-id">
+
+                    <!-- INPUT UANG DIBAYAR & PRESETS -->
+                    <div class="space-y-1.5">
+                        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-1">
+                            <label class="block text-xs font-black text-slate-700">Uang Dibayar (Rp)</label>
+                            
+                            <!-- PRESET FITUR -->
+                            <div class="flex space-x-1 flex-wrap gap-y-1">
+                                <button type="button" onclick="setBayarPreset('lunas')" class="text-[11px] bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-2 py-1 rounded-lg font-bold border border-emerald-300">
+                                    <i class="fa-solid fa-check mr-0.5"></i> Pas/Lunas
+                                </button>
+                                <button type="button" onclick="setBayarPreset('deposit')" class="text-[11px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded-lg font-bold shadow-sm transition">
+                                    <i class="fa-solid fa-wallet mr-0.5"></i> Deposit
+                                </button>
+                                <button type="button" onclick="setBayarPreset('hutang')" class="text-[11px] bg-red-100 hover:bg-red-200 text-red-800 px-2 py-1 rounded-lg font-bold border border-red-300">
+                                    <i class="fa-solid fa-xmark mr-0.5"></i> Rp 0 (Hutang)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- INPUT DENGAN KEYBOARD NUMERIK -->
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-black text-slate-400 text-base">Rp</span>
+                            <input type="text" id="trans-bayar" inputmode="numeric" oninput="formatAndCalculate(this)" placeholder="0" class="w-full pl-11 pr-3 py-2.5 border-2 border-slate-300 rounded-xl text-lg font-black text-slate-900 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition">
+                        </div>
+
+                        <!-- TOMBOL CEPAT NOMINAL -->
+                        <div class="grid grid-cols-4 gap-1.5 pt-1">
+                            <button type="button" onclick="addNominalBayar(5000)" class="py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700 border">+5k</button>
+                            <button type="button" onclick="addNominalBayar(20000)" class="py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700 border">+20k</button>
+                            <button type="button" onclick="addNominalBayar(50000)" class="py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700 border">+50k</button>
+                            <button type="button" onclick="addNominalBayar(100000)" class="py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700 border">+100k</button>
+                        </div>
+                    </div>
+
+                    <!-- KALKULASI OTOMATIS STATUS -->
+                    <div class="p-3 rounded-xl border bg-slate-50 flex justify-between items-center">
+                        <span class="font-bold text-xs text-slate-600" id="title-status-auto">Kalkulasi Pembayaran:</span>
+                        <span class="font-black text-xs px-3 py-1 rounded-lg" id="label-status-auto">LUNAS</span>
+                    </div>
+
+                    <!-- CATATAN -->
+                    <div>
+                        <input type="text" id="trans-catatan" placeholder="Catatan transaksi / Atas Nama (Opsional)" class="w-full px-3 py-2 border rounded-xl text-xs font-medium outline-none focus:ring-1 focus:ring-red-500">
+                    </div>
+
+                    <!-- SUBMIT BUTTON -->
+                    <div class="flex space-x-2 pt-1">
+                        <button type="submit" id="btn-submit-trans" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl text-sm font-black shadow-lg hover:shadow-xl active:scale-98 transition flex items-center justify-center">
+                            <i class="fa-solid fa-floppy-disk mr-2"></i> SIMPAN TRANSAKSI
+                        </button>
+                        <button type="button" id="btn-batal-trans" onclick="resetFormTransaksi()" class="hidden bg-slate-300 text-slate-700 px-4 py-3 rounded-xl text-xs font-bold hover:bg-slate-400">
+                            Batal
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL CONFIRMATION DIALOG CUSTOM -->
     <div id="modal-confirm" class="fixed inset-0 bg-black/60 hidden z-50 flex items-center justify-center p-3 backdrop-blur-sm">
@@ -506,6 +549,15 @@ function doPost(e) {
                 autoSyncPendingData();
             }
         });
+
+        // POPUP CART CONTROLS
+        function openCartModal() {
+            document.getElementById('modal-cart-overlay').classList.remove('hidden');
+        }
+
+        function closeCartModal() {
+            document.getElementById('modal-cart-overlay').classList.add('hidden');
+        }
 
         // AUTHENTICATION & LOGIN LOGIC
         function populateLoginUserDropdown() {
@@ -753,6 +805,12 @@ function doPost(e) {
             const cartLabel = document.getElementById('cart-count-label');
 
             const totalItems = state.cart.reduce((acc, item) => acc + item.qty, 0);
+            const totalHarga = state.cart.reduce((sum, item) => sum + (item.qty * item.harga), 0);
+
+            // Update badge dan total pada Floating Icon Keranjang
+            document.getElementById('badge-cart-count').innerText = totalItems;
+            document.getElementById('floating-cart-total').innerText = formatRp(totalHarga);
+
             cartLabel.innerText = `${totalItems} Menu dipilih`;
 
             if (state.cart.length === 0) {
@@ -789,7 +847,7 @@ function doPost(e) {
             `).join('');
         }
 
-        // PRESETS UNTUK BAYAR (TERMASUK TOMBOL BLUE DEPOSIT)
+        // PRESETS UNTUK BAYAR
         function setBayarPreset(type) {
             const total = state.cart.reduce((sum, item) => sum + (item.qty * item.harga), 0);
             const inputBayar = document.getElementById('trans-bayar');
@@ -801,10 +859,9 @@ function doPost(e) {
                 state.isDepositMode = false;
                 inputBayar.value = "0";
             } else if (type === 'deposit') {
-                // Fitur Setor / Deposit Tanpa Perlu Beli
                 state.isDepositMode = true;
                 if (parseRupiah(inputBayar.value) === 0) {
-                    inputBayar.value = "50.000"; // default preset deposit
+                    inputBayar.value = "50.000";
                 }
                 showToast('Mode Deposit / Setor Aktif. Masukkan Nominal Uang Setoran.');
             }
@@ -904,6 +961,7 @@ function doPost(e) {
             resetFormTransaksi();
             renderHistory();
             updateStats();
+            closeCartModal(); // Otomatis menutup modal setelah simpan
             showToast('Transaksi berhasil disimpan!');
 
             autoSyncPendingData();
@@ -1002,7 +1060,6 @@ function doPost(e) {
             document.getElementById('trans-id').value = item.id;
             document.getElementById('trans-tanggal').value = item.tanggal;
             
-            // Set Cart item dari transaksi lama
             if (item.items && item.items.length > 0) {
                 state.cart = [...item.items];
                 state.isDepositMode = false;
@@ -1021,7 +1078,7 @@ function doPost(e) {
             document.getElementById('btn-submit-trans').innerHTML = '<i class="fa-solid fa-pen-to-square mr-2"></i> UPDATE TRANSAKSI';
             document.getElementById('btn-batal-trans').classList.remove('hidden');
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            openCartModal(); // Buka modal untuk mempermudah edit
         }
 
         function deleteTransaksi(id) {
